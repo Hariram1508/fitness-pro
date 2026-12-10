@@ -8,9 +8,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const dataDir = path.join(__dirname, "data");
-fs.mkdirSync(dataDir, { recursive: true });
-
 const dbPath = process.env.FITNESS_DB_PATH || path.join(dataDir, "fitness-pro.db");
+fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 export const db = new DatabaseSync(dbPath);
 
 db.exec("PRAGMA journal_mode = WAL;");
