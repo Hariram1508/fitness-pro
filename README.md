@@ -2,7 +2,7 @@
 
 A full-stack health, activity, and fitness tracking web application built with **React**, **Vite**, **Tailwind CSS v4**, **Express**, and **Node.js built-in SQLite** (`node:sqlite`).
 
-> **🌐 Live Demo:** [Add your live deployment URL here](https://your-deployed-url-here) *(replace with your live URL after deploying)*
+> **🌐 Live Demo:** https://fitness-pro-web-omega.vercel.app/) 
 
 ---
 
