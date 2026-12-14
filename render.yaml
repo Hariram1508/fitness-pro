@@ -1,9 +1,10 @@
 services:
   - type: web
-    name: fitness-pro
+    name: fitness-pro-api
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    rootDir: backend
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -11,3 +12,20 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22.14.0"
+
+  - type: web
+    name: fitness-pro-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: fitness-pro-api
+          property: host
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -7,13 +7,32 @@ import { DatabaseSync } from "node:sqlite";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const dataDir = path.join(__dirname, "data");
-const dbPath = process.env.FITNESS_DB_PATH || path.join(dataDir, "fitness-pro.db");
+const backendRoot = path.resolve(__dirname, "..");
+const dataDir = path.join(backendRoot, "data");
+const rawDbPath = process.env.FITNESS_DB_PATH;
+export const dbPath = rawDbPath
+  ? path.isAbsolute(rawDbPath)
+    ? rawDbPath
+    : path.resolve(backendRoot, rawDbPath)
+  : path.join(dataDir, "fitness-pro.db");
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
 export const db = new DatabaseSync(dbPath);
 
 db.exec("PRAGMA journal_mode = WAL;");
 db.exec("PRAGMA foreign_keys = ON;");
+
+export function getDatabaseStatus() {
+  db.exec("SELECT 1");
+  const users = db.prepare("SELECT COUNT(*) AS count FROM users").get().count;
+  const workouts = db.prepare("SELECT COUNT(*) AS count FROM workouts").get().count;
+  return {
+    connected: true,
+    engine: "sqlite",
+    path: dbPath,
+    users,
+    workouts
+  };
+}
 
 export function hashPassword(password, salt = crypto.randomBytes(16).toString("hex")) {
   const hash = crypto.scryptSync(password, salt, 64).toString("hex");
@@ -204,6 +223,13 @@ export function initDatabase() {
       FOREIGN KEY (post_id) REFERENCES community_posts(id) ON DELETE CASCADE,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
+
+    CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+    CREATE INDEX IF NOT EXISTS idx_activity_user_date ON activity_logs(user_id, date);
+    CREATE INDEX IF NOT EXISTS idx_nutrition_user_date ON nutrition_logs(user_id, date);
+    CREATE INDEX IF NOT EXISTS idx_water_user_date ON water_logs(user_id, date);
+    CREATE INDEX IF NOT EXISTS idx_weight_user_date ON weight_logs(user_id, date);
+    CREATE INDEX IF NOT EXISTS idx_journal_user_date ON health_journal(user_id, date);
   `);
 
   seedWorkouts();

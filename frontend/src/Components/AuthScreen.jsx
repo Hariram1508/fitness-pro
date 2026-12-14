@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Activity, ArrowRight, Lock, Mail, Sparkles, User } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Activity, ArrowRight, Database, Lock, Mail, RefreshCw, Sparkles, User } from "lucide-react";
 import { apiRequest } from "../api";
 
 export default function AuthScreen({ onAuthenticated }) {
@@ -11,6 +11,27 @@ export default function AuthScreen({ onAuthenticated }) {
   const [age, setAge] = useState("28");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [health, setHealth] = useState({ status: "checking", db: false, detail: "" });
+
+  const checkHealth = useCallback(async () => {
+    setHealth({ status: "checking", db: false, detail: "" });
+    try {
+      const res = await apiRequest("/api/health", { token: "" });
+      setHealth({
+        status: res.ok && res.database?.connected ? "online" : "error",
+        db: Boolean(res.database?.connected),
+        detail: res.database?.connected
+          ? `SQLite connected (${res.database.users} users, ${res.database.workouts} workouts)`
+          : "Database unavailable"
+      });
+    } catch (err) {
+      setHealth({ status: "offline", db: false, detail: err.message });
+    }
+  }, []);
+
+  useEffect(() => {
+    checkHealth();
+  }, [checkHealth]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -49,10 +70,37 @@ export default function AuthScreen({ onAuthenticated }) {
       <div className="w-full max-w-4xl grid md:grid-cols-2 gap-6 items-stretch">
         <div className="rounded-3xl bg-gradient-to-br from-emerald-500/20 via-sky-500/15 to-violet-500/20 border border-white/10 backdrop-blur-xl p-8 flex flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold mb-6">
-              <Activity className="w-4 h-4" />
-              All-in-One Health Platform
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
+                <Activity className="w-4 h-4" />
+                All-in-One Health Platform
+              </div>
+              <button
+                type="button"
+                onClick={checkHealth}
+                title={health.detail || "Check backend & database status"}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold cursor-pointer transition ${
+                  health.status === "online"
+                    ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-300"
+                    : health.status === "checking"
+                      ? "bg-slate-800/70 border-white/15 text-slate-300"
+                      : "bg-rose-500/15 border-rose-400/40 text-rose-200"
+                }`}
+              >
+                <Database className="w-3.5 h-3.5" />
+                {health.status === "online"
+                  ? "API & DB Connected"
+                  : health.status === "checking"
+                    ? "Checking Backend..."
+                    : "Backend Offline"}
+                {health.status !== "checking" && <RefreshCw className="w-3 h-3 opacity-80" />}
+              </button>
             </div>
+            {health.status === "offline" && (
+              <div className="mb-4 rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-200">
+                {health.detail}
+              </div>
+            )}
             <h1 className="text-4xl font-extrabold tracking-tight text-white mb-4">
               🏃 Fitness Pro
             </h1>

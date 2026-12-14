@@ -1,6 +1,6 @@
 # 🏃 Fitness Pro
 
-A full-stack health, activity, and fitness tracking web application built with **React**, **Vite**, **Tailwind CSS v4**, **Express**, and **Node.js built-in SQLite** (`node:sqlite`).
+A full-stack health, activity, and fitness tracking web application with a **separated frontend (`frontend/`) and backend (`backend/`)** built using **React**, **Vite**, **Tailwind CSS v4**, **Express**, and **Node.js built-in SQLite** (`node:sqlite`).
 
 > **🌐 Live Demo:** [Add your live deployment URL here](https://your-deployed-url-here) *(replace with your live URL after deploying)*
 
@@ -35,32 +35,39 @@ A full-stack health, activity, and fitness tracking web application built with *
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 19, Vite 7, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React
-- **Backend**: Express, CORS, Node.js `node:crypto` (`scrypt` auth + Bearer sessions)
-- **Database**: Node.js built-in SQLite (`node:sqlite` `DatabaseSync`), persisted at `server/data/fitness-pro.db`
+- **Frontend (`frontend/`)**: React 19, Vite 7, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React
+- **Backend (`backend/`)**: Express 5, CORS, Node.js `node:crypto` (`scrypt` auth + Bearer sessions)
+- **Database (`backend/data/`)**: Node.js built-in SQLite (`node:sqlite` `DatabaseSync`), persisted at `backend/data/fitness-pro.db`
 
 ---
 
 ## 📋 Prerequisites
 
-- **Node.js v22+** (required for built-in `node:sqlite`)
+- **Node.js v22+** (required for built-in `node:sqlite` in `backend/`)
 - **npm**
 
 ---
 
 ## 🚀 Getting Started
 
-1. **Install dependencies**
+1. **Install dependencies (root + backend + frontend)**
    ```bash
-   npm install
+   npm run install:all
    ```
+   *(Or install individually inside `backend/` and `frontend/` with `npm install`.)*
 
-2. **Start both backend and frontend in development mode**
+2. **Start both backend and frontend together**
    ```bash
    npm run dev
    ```
-   - Frontend (Vite): `http://localhost:5173` (proxies `/api/*` to port `4000`)
-   - Backend API (Express): `http://localhost:4000`
+   - **Frontend (`frontend/`)**: `http://localhost:5173` (proxies `/api/*` to `http://localhost:5000` in dev)
+   - **Backend (`backend/`)**: `http://localhost:5000`
+
+   You can also run them in separate terminals:
+   ```bash
+   npm run dev:backend
+   npm run dev:frontend
+   ```
 
 3. **Sign in**
    - Click **One-Click Demo Sign In (Alex Rivera)** on the login screen, or use:
@@ -72,24 +79,32 @@ A full-stack health, activity, and fitness tracking web application built with *
 
 ## 📜 Available Scripts
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Run Express API server and Vite dev server concurrently |
-| `npm run dev:server` | Run Express backend with `--watch` on port `4000` |
-| `npm run dev:client` | Run Vite frontend dev server on port `5173` |
-| `npm run build` | Build production frontend bundle into `dist/` |
-| `npm start` | Start Express server (serves API + `dist/` if built) |
-| `npm run lint` | Run ESLint across `src/` and `server/` |
+| Scope | Command | Description |
+| --- | --- | --- |
+| Root | `npm run install:all` | Install dependencies for root, `backend/`, and `frontend/` |
+| Root | `npm run dev` | Run `backend` and `frontend` concurrently |
+| Root | `npm run dev:backend` | Run only the Express API server (`--watch`) |
+| Root | `npm run dev:frontend` | Run only the Vite React dev server |
+| Root | `npm run build` | Build production frontend bundle (`frontend/dist/`) |
+| Root | `npm run lint` | Run ESLint on both `backend/` and `frontend/` |
+| Backend | `npm --prefix backend start` | Start production Express server |
+| Frontend | `npm --prefix frontend run preview` | Preview built frontend locally |
 
 ---
 
-## ⚙️ Environment Variables (Optional)
+## ⚙️ Environment Variables
 
+### Backend (`backend/.env.example`)
 | Variable | Default | Description |
 | --- | --- | --- |
-| `PORT` | `4000` | Port for the Express API server |
-| `FITNESS_DB_PATH` | `server/data/fitness-pro.db` | Custom file path for the SQLite database |
-| `VITE_API_URL` | `""` (same origin) | Backend URL when frontend is hosted separately (e.g. Vercel/Netlify) |
+| `PORT` | `5000` | Port for the Express API server |
+| `CORS_ORIGIN` | `*` (allow all) | Comma-separated allowed frontend origins (e.g. `https://your-app.vercel.app`) |
+| `FITNESS_DB_PATH` | `backend/data/fitness-pro.db` | Custom file path for the SQLite database |
+
+### Frontend (`frontend/.env.example`)
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VITE_API_URL` | `""` (uses Vite proxy locally) | Backend base URL in production (e.g. `https://fitness-pro-api.onrender.com`) |
 
 ---
 
@@ -97,61 +112,70 @@ A full-stack health, activity, and fitness tracking web application built with *
 
 ```text
 fitness-pro/
-├── server/
-│   ├── auth.js            # Session tokens & auth middleware
-│   ├── coach.js           # Readiness score & AI coaching logic
-│   ├── db.js              # SQLite schema, password hashing & seed data
-│   └── index.js           # Express REST API & static serving
-├── src/
-│   ├── Components/
-│   │   ├── ActivityTracking.jsx
-│   │   ├── AuthScreen.jsx
-│   │   ├── GuidancePlanning.jsx
-│   │   ├── IntegrationData.jsx
-│   │   └── ProgressMotivation.jsx
-│   ├── api.js             # Fetch wrapper with Bearer token handling
-│   ├── App.jsx            # Main dashboard shell & navigation
-│   ├── index.css          # Tailwind v4 entry & theme styles
-│   └── main.jsx
-├── Dockerfile
-├── index.html
-├── package.json
-├── render.yaml
-└── vite.config.js
+├── backend/
+│   ├── src/
+│   │   ├── auth.js            # Session tokens & auth middleware
+│   │   ├── coach.js           # Readiness score & AI coaching logic
+│   │   ├── db.js              # SQLite schema, password hashing & seed data
+│   │   └── index.js           # Standalone Express REST API
+│   ├── .dockerignore
+│   ├── .env.example
+│   ├── Dockerfile
+│   ├── eslint.config.js
+│   └── package.json
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── Components/
+│   │   │   ├── ActivityTracking.jsx
+│   │   │   ├── AuthScreen.jsx
+│   │   │   ├── GuidancePlanning.jsx
+│   │   │   ├── IntegrationData.jsx
+│   │   │   └── ProgressMotivation.jsx
+│   │   ├── api.js             # Fetch wrapper supporting VITE_API_URL
+│   │   ├── App.jsx            # Main dashboard shell & navigation
+│   │   ├── index.css          # Tailwind v4 entry & theme styles
+│   │   └── main.jsx
+│   ├── .env.example
+│   ├── eslint.config.js
+│   ├── index.html
+│   ├── package.json
+│   ├── vercel.json
+│   └── vite.config.js
+├── package.json               # Root workspace scripts
+├── render.yaml                # Render Blueprint (API service + Static frontend)
+└── README.md
 ```
 
 ---
 
 ## 🌐 Live Deployment
 
-Because Fitness Pro serves both the built React frontend (`dist/`) and the Express + SQLite API from a single Node 22 server (`npm run build` → `npm start`), you can deploy it as one full-stack web service:
+### Option 1: Render Blueprint (`render.yaml` — Both Backend + Frontend)
+1. Push this repo to GitHub/GitLab.
+2. In [Render](https://render.com), click **New + → Blueprint** and connect your repo.
+3. Render automatically creates:
+   - `fitness-pro-api` (`rootDir: backend`) — Node 22 Express + SQLite API
+   - `fitness-pro-web` (`rootDir: frontend`) — Static React site automatically wired to `fitness-pro-api` via `VITE_API_URL`
+4. Copy the `fitness-pro-web` URL into the **Live Demo** link at the top of this README.
 
-### Option 1: Render (Blueprint via `render.yaml`)
-1. Push this repository to GitHub/GitLab.
-2. In [Render](https://render.com), click **New + → Blueprint** and connect your repo (it automatically reads `render.yaml`).
-3. Deploy and copy your live `https://<app-name>.onrender.com` URL into the **Live Demo** link at the top of this README.
-   > **Note on SQLite persistence:** On Render's free tier, the filesystem resets on redeploys/sleep (seeded demo data re-initializes automatically). For persistent user data in production, attach a Render Disk (e.g. `/var/data`) and set `FITNESS_DB_PATH=/var/data/fitness-pro.db`.
-
-### Option 2: Railway / Fly.io / Docker (`Dockerfile`)
-1. Build and run with Docker:
-   ```bash
-   docker build -t fitness-pro .
-   docker run -p 4000:4000 -v fitness_data:/data -e FITNESS_DB_PATH=/data/fitness-pro.db fitness-pro
-   ```
-2. Or deploy directly from GitHub on **Railway** / **Fly.io** (Node `>=22.0.0` is configured in `package.json`, with build command `npm run build` and start command `npm start`).
-
-### Option 3: Split Deployment (Vercel / Netlify Frontend + Render Backend)
-> ⚠️ **Important:** Do **not** deploy this repo only as a Static Site (Vercel/Netlify/Render Static Site) without the Express backend—otherwise `/api/auth/login` will return **`404`**.
-
-1. Deploy the Express backend as a **Web Service** on Render/Railway (`npm start`).
-2. In Vercel/Netlify (frontend), add the environment variable:
-   - `VITE_API_URL=https://your-backend-service.onrender.com`
-3. Redeploy the frontend so API calls go to your live backend.
+### Option 2: Vercel (`frontend/`) + Render / Railway (`backend/`)
+1. **Deploy Backend (`backend/`)** on Render, Railway, or Docker (`backend/Dockerfile`):
+   - Root Directory: `backend`
+   - Build Command: `npm ci`
+   - Start Command: `npm start`
+   - Optional env: `CORS_ORIGIN=https://your-vercel-app.vercel.app`
+2. **Deploy Frontend (`frontend/`)** on Vercel or Netlify:
+   - Root Directory: `frontend`
+   - Build Command: `npm run build`
+   - Output Directory: `dist`
+   - Environment Variable: `VITE_API_URL=https://your-backend-url.onrender.com`
 
 ---
 
 ## 🔌 API Endpoints Overview
 
+- **Root / Health**: `GET /`, `GET /api/health`
 - **Auth & Profile**: `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/demo`, `POST /api/auth/logout`, `GET /api/auth/me`, `PUT /api/auth/profile`
 - **Dashboard**: `GET /api/dashboard`
 - **Activities & Routes**: `GET/POST /api/activities`, `DELETE /api/activities/:id`, `GET/POST /api/routes`, `DELETE /api/routes/:id`

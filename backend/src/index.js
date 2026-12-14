@@ -1,11 +1,9 @@
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import {
   db,
   initDatabase,
+  getDatabaseStatus,
   hashPassword,
   verifyPassword,
   seedDefaultIntegrations,
@@ -14,20 +12,55 @@ import {
 import { createSession, deleteSession, requireAuth, sanitizeUser } from "./auth.js";
 import { generateCoachingInsights, answerCoachQuestion } from "./coach.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 initDatabase();
 
 const app = express();
-const PORT = Number(process.env.PORT || 4000);
+const PORT = Number(process.env.PORT || 5000);
+const allowedOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
-app.use(cors());
+app.use(
+  cors({
+    origin: allowedOrigins.length > 0 ? allowedOrigins : true
+  })
+);
 app.use(express.json({ limit: "2mb" }));
+
+// Root info
+app.get("/", (_req, res) => {
+  try {
+    const database = getDatabaseStatus();
+    res.json({
+      service: "fitness-pro-backend",
+      status: "ok",
+      database,
+      health: "/api/health"
+    });
+  } catch (err) {
+    res.status(500).json({ service: "fitness-pro-backend", status: "error", error: err.message });
+  }
+});
 
 // Health check
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, service: "fitness-pro-api", timestamp: new Date().toISOString() });
+  try {
+    const database = getDatabaseStatus();
+    res.json({
+      ok: true,
+      service: "fitness-pro-api",
+      database,
+      timestamp: new Date().toISOString()
+    });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      service: "fitness-pro-api",
+      database: { connected: false, error: err.message },
+      timestamp: new Date().toISOString()
+    });
+  }
 });
 
 // ================= AUTH & PROFILE =================
@@ -852,15 +885,11 @@ app.use("/api", (_req, res) => {
   res.status(404).json({ error: "API route not found" });
 });
 
-// Serve static frontend in production if dist/ exists
-const distDir = path.join(__dirname, "..", "dist");
-if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
-  app.get("/{*splat}", (req, res, next) => {
-    if (req.path.startsWith("/api")) return next();
-    res.sendFile(path.join(distDir, "index.html"));
-  });
-}
+// Global error handler
+app.use((err, _req, res, _next) => {
+  console.error("Unhandled API error:", err);
+  res.status(err.status || 500).json({ error: err.message || "Internal server error" });
+});
 
 app.listen(PORT, () => {
   console.log(`Fitness Pro API listening on http://localhost:${PORT}`);

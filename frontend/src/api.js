@@ -1,5 +1,7 @@
 const TOKEN_KEY = "fitness_pro_token";
-const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const rawApiBase = (import.meta.env.VITE_API_URL || "").trim().replace(/\/$/, "");
+const API_BASE =
+  rawApiBase && !/^https?:\/\//i.test(rawApiBase) ? `https://${rawApiBase}` : rawApiBase;
 
 export function getStoredToken() {
   return localStorage.getItem(TOKEN_KEY) || "";
@@ -32,7 +34,7 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
     const message =
       data.error ||
       (res.status === 404
-        ? "API not found (404). Deploy as a Node Web Service (npm start) or set VITE_API_URL to your backend URL."
+        ? "API not found (404). Make sure the backend server is running and VITE_API_URL is set."
         : `Request failed (${res.status})`);
     const error = new Error(message);
     error.status = res.status;

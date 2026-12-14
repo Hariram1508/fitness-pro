@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   BarChart3,
+  Database,
   Droplets,
   Flame,
   Footprints,
@@ -141,6 +142,10 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
+              <Database className="w-3.5 h-3.5" />
+              API &amp; SQLite Connected
+            </span>
             <button
               type="button"
               onClick={() => setShowProfileModal(true)}
