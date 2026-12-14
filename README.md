@@ -2,7 +2,7 @@
 
 A full-stack health, activity, and fitness tracking web application with a **separated frontend (`frontend/`) and backend (`backend/`)** built using **React**, **Vite**, **Tailwind CSS v4**, **Express**, and **Node.js built-in SQLite** (`node:sqlite`).
 
-> **🌐 Live Demo:** https://fitness-pro-web-omega.vercel.app/) 
+> **🌐 Live Demo:** https://fitness-pro-3q97.vercel.app
 
 ---
 
