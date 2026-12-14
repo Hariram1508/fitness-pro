@@ -89,6 +89,7 @@ A full-stack health, activity, and fitness tracking web application built with *
 | --- | --- | --- |
 | `PORT` | `4000` | Port for the Express API server |
 | `FITNESS_DB_PATH` | `server/data/fitness-pro.db` | Custom file path for the SQLite database |
+| `VITE_API_URL` | `""` (same origin) | Backend URL when frontend is hosted separately (e.g. Vercel/Netlify) |
 
 ---
 
@@ -138,6 +139,14 @@ Because Fitness Pro serves both the built React frontend (`dist/`) and the Expre
    docker run -p 4000:4000 -v fitness_data:/data -e FITNESS_DB_PATH=/data/fitness-pro.db fitness-pro
    ```
 2. Or deploy directly from GitHub on **Railway** / **Fly.io** (Node `>=22.0.0` is configured in `package.json`, with build command `npm run build` and start command `npm start`).
+
+### Option 3: Split Deployment (Vercel / Netlify Frontend + Render Backend)
+> ⚠️ **Important:** Do **not** deploy this repo only as a Static Site (Vercel/Netlify/Render Static Site) without the Express backend—otherwise `/api/auth/login` will return **`404`**.
+
+1. Deploy the Express backend as a **Web Service** on Render/Railway (`npm start`).
+2. In Vercel/Netlify (frontend), add the environment variable:
+   - `VITE_API_URL=https://your-backend-service.onrender.com`
+3. Redeploy the frontend so API calls go to your live backend.
 
 ---
 

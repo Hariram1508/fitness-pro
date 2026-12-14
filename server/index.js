@@ -847,6 +847,11 @@ app.get("/api/export", requireAuth, (req, res) => {
   res.json(payload);
 });
 
+// API 404 JSON fallback
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "API route not found" });
+});
+
 // Serve static frontend in production if dist/ exists
 const distDir = path.join(__dirname, "..", "dist");
 if (fs.existsSync(distDir)) {
