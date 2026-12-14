@@ -96,7 +96,7 @@ export default function AuthScreen({ onAuthenticated }) {
                 {health.status !== "checking" && <RefreshCw className="w-3 h-3 opacity-80" />}
               </button>
             </div>
-            {health.status === "offline" && (
+            {(health.status === "offline" || health.status === "error") && (
               <div className="mb-4 rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-200">
                 {health.detail}
               </div>

@@ -1,6 +1,6 @@
 const TOKEN_KEY = "fitness_pro_token";
 const rawApiBase = (import.meta.env.VITE_API_URL || "").trim().replace(/\/$/, "");
-const API_BASE =
+export const API_BASE =
   rawApiBase && !/^https?:\/\//i.test(rawApiBase) ? `https://${rawApiBase}` : rawApiBase;
 
 export function getStoredToken() {
@@ -29,7 +29,10 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
 
-  const data = await res.json().catch(() => ({}));
+  const contentType = res.headers.get("content-type") || "";
+  const isJson = contentType.includes("application/json");
+  const data = isJson ? await res.json().catch(() => ({})) : {};
+
   if (!res.ok) {
     const message =
       data.error ||
@@ -40,5 +43,14 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
     error.status = res.status;
     throw error;
   }
+
+  if (!isJson) {
+    throw new Error(
+      API_BASE
+        ? `Expected JSON from ${API_BASE}, received HTML/text. Check your backend deployment.`
+        : "VITE_API_URL is not configured for this deployed frontend (received HTML instead of API JSON)."
+    );
+  }
+
   return data;
 }
